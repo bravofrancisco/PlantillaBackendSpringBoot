@@ -24,10 +24,6 @@ public class UsuarioRequestDTO {
     @Email(message = "debe ser un email válido")
     private String email;
 
-
-
-
-
     public String getUsername() {
         return username;
     }

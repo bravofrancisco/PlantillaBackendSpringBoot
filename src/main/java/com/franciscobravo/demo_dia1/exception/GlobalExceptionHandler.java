@@ -1,10 +1,11 @@
 package com.franciscobravo.demo_dia1.exception;
 
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.*;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.*;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.*;
 
 import java.util.*;
@@ -60,4 +61,31 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(error);
     }
+
+    @ExceptionHandler(NoSuchElementException.class)
+    public ResponseEntity<Map<String, String>> handleNotFound(NoSuchElementException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", ex.getMessage()));
+    }
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<Map<String, String>> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .body(Map.of("error", "Método HTTP no permitido"));
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<Map<String, String>> handleConstraintViolation(ConstraintViolationException ex) {
+        Map<String, String> errors = new HashMap<>();
+
+        ex.getConstraintViolations().forEach(violation -> {
+            // Ejemplo de nombre del campo: "findById.id"
+            String fieldName = violation.getPropertyPath().toString();
+            errors.put(fieldName.substring(fieldName.lastIndexOf('.') + 1), violation.getMessage());
+        });
+
+        return ResponseEntity.badRequest().body(errors);
+    }
+
+
+
 }

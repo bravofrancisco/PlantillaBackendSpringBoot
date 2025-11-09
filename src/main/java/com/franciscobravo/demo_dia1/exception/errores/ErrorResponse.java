@@ -7,6 +7,5 @@ public record ErrorResponse(
         String message,
         List<String> errors,
         String path
-
 ) {
 }

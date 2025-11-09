@@ -6,6 +6,9 @@ public class UsuarioResponseDTO {
     private String username;
     private String email;
 
+    public UsuarioResponseDTO() {
+    }
+
     public Long getId() {
         return id;
     }
